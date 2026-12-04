@@ -94,7 +94,8 @@ def send(root, key):
     try:
         printer.hw("init")
         printer.set(font="a", normal_textsize=True, align="left")
-        printer.text(printer_safe_text(text))
+        # End the final text line, then leave two empty lines before the cut.
+        printer.text(printer_safe_text(text).rstrip("\n") + "\n\n\n")
         printer.cut()
     finally:
         printer.close()
