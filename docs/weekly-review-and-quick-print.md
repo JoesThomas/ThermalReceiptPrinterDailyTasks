@@ -16,7 +16,8 @@
   This is advice, not the former 80-line block. Saving a limit keeps the draft,
   including when it is longer than the new limit. Preferences are stored locally
   in the private, Git-ignored `data/quick_print_settings.json` file.
-  Wrapped lines continue under their original item. Quick Print uses the
+  Wrapped lines continue under their original item. Printed notes leave two blank
+  lines below the final sentence before cutting. Quick Print uses the
   configured paper width and existing printer status; it does not enter the
   receipt archive. The worker uses a private temporary spool file that it
   removes when consumed or when the job ends.
