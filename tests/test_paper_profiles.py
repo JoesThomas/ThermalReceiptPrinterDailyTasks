@@ -18,15 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PaperProfileTests(TestCase):
     def test_roll_arithmetic_counts_initial_roll_separately(self):
-        settings = dict(paper.DEFAULT, roll_length_m=10, waste_percent=0, prints_per_week=7, line_mm=10, cutter_mm=0)
+        settings = dict(paper.DEFAULT, roll_length_m=12, waste_percent=0, prints_per_week=7, line_mm=10, cutter_mm=0)
         result = estimate({'information': 'one line'}, settings=settings)
-        self.assertEqual(result['year_metres'], 3.6)  # 1 cm/day = 3.65 m/year before rounding.
+        self.assertEqual(result['year_metres'], 10.9)  # 1 text + 2 blank lines = 3 cm/day.
         self.assertEqual(result['rolls_required'], 1)
         self.assertEqual(result['replacements'], 0)
-        self.assertEqual(result['days_per_roll'], 1000)
+        self.assertEqual(result['days_per_roll'], 400)
         settings['roll_length_m'] = 1
         result = estimate({'information':'one line'}, settings=settings)
-        self.assertEqual((result['rolls_required'],result['replacements']), (4,3))
+        self.assertEqual((result['rolls_required'],result['replacements']), (11,10))
         settings.update(prints_per_week=0)
         result = estimate({'information':'one line'}, settings=settings)
         self.assertEqual(result['rolls_required'],0)
@@ -34,7 +34,7 @@ class PaperProfileTests(TestCase):
 
     def test_waste_frequency_and_exact_boundary(self):
         settings = dict(paper.DEFAULT, roll_length_m=73, waste_percent=0, prints_per_week=7, line_mm=10, cutter_mm=0)
-        pages = {'information':'\n'.join(['line']*20)}  # 20 cm/day; exactly 73 m/year.
+        pages = {'information':'\n'.join(['line']*18)}  # 18 content + 2 blank lines = 20 cm/day, 73 m/year.
         result = estimate(pages, settings=settings)
         self.assertEqual((result['rolls_required'],result['replacements']), (1,0))
         settings['waste_percent']=5

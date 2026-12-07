@@ -14,17 +14,41 @@ from receipt_settings import validate_settings
 
 
 class PaperSpacingTests(TestCase):
-    def test_default_cut_has_only_cutter_position_feed_and_finishes_last_line(self):
+    def test_default_cut_leaves_two_blank_lines_and_finishes_last_line(self):
         device = Dummy()
         printer = ContentPrinter(device)
         printer.text('\n  \nFinal footer')
         printer.cut()
         raw = device.output
-        self.assertIn(b'Final footer\n\x1dVA\x00', raw)
+        self.assertIn(b'Final footer\n\n\n\x1dVA\x00', raw)
         self.assertNotIn(b'\x1bd\x06', raw)  # No library six-line feed.
-        self.assertNotIn(b'\n\n', raw)
+        self.assertEqual(raw.count(b'\n'), 3)
         printer.text('\n\nNext receipt\n')
         self.assertTrue(device.output.endswith(b'Next receipt\n'))
+
+    def test_empty_or_repeated_cut_does_not_add_blank_paper(self):
+        device = Dummy()
+        printer = ContentPrinter(device)
+        printer.cut()
+        self.assertEqual(device.output, b'\x1dVA\x00')
+        printer.text('Text\n')
+        printer.cut()
+        before = device.output
+        printer.cut()
+        self.assertEqual(device.output, before + b'\x1dVA\x00')
+
+    def test_image_only_receipt_finishes_raster_before_bottom_margin(self):
+        from io import BytesIO
+        from PIL import Image
+
+        image = BytesIO()
+        Image.new("1", (8, 8), 1).save(image, format="PNG")
+        image.seek(0)
+        device = Dummy()
+        printer = ContentPrinter(device)
+        printer.image(image)
+        printer.cut()
+        self.assertTrue(device.output.endswith(b'\n\n\n\x1dVA\x00'))
 
     def test_partial_only_profile_and_unknown_profile_fallback(self):
         device = Mock()
@@ -60,7 +84,7 @@ class PaperSpacingTests(TestCase):
                     printer.flush()
                 recorder.send()
                 self.assertEqual(device.output.count(b'\x1dVA\x00'), 2)
-                self.assertEqual(device.output.count(b'\n\n'), 2)  # Intentional internal gaps only.
+                self.assertEqual(device.output.count(b'\n\n'), 4)  # Internal gap and bottom margin per page.
                 self.assertNotIn(b'\x1bd\x06', device.output)
 
     def test_legacy_daily_detail_is_ignored_and_finance_choice_remains_separate(self):

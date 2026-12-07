@@ -3,7 +3,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, call, patch
+from unittest.mock import Mock, patch
 from flask import Flask, jsonify
 
 from receipt import quick_note
@@ -26,14 +26,13 @@ class QuickPrintLimitsTests(unittest.TestCase):
         note = quick_note.format_note("A task\n" * 100, True, title="Tasks")
         with tempfile.TemporaryDirectory() as root:
             key = quick_note.spool(root, note)
-            with patch("receipt.printer.open_printer", return_value=Mock()),                  patch("receipt.printer_layout.ContentPrinter") as printer:
+            from escpos.printer import Dummy
+            device = Dummy()
+            with patch("receipt.printer.open_printer", return_value=device):
                 quick_note.send(root, key)
-                printer.return_value.text.assert_called_once_with(note.rstrip("\n") + "\n\n\n")
-                printer.return_value.assert_has_calls([
-                    call.text(note.rstrip("\n") + "\n\n\n"),
-                    call.cut(),
-                    call.close(),
-                ])
+            self.assertEqual(device.output.count(b"[ ] A task"), 100)
+            self.assertTrue(device.output.endswith(b"A task\n\n\n\x1dVA\x00"))
+            self.assertFalse(device.output.endswith(b"A task\n\n\n\n\x1dVA\x00"))
             self.assertFalse(quick_note.path_for(root, key).exists())
 
     def test_setting_changes_apply_on_server_and_keep_the_draft(self):

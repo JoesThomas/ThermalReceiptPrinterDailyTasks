@@ -8,6 +8,8 @@ and full-width bitmaps retain their shared paper midpoint.
 from receipt.profile import COLUMNS, FONT_A_DOTS, printable_width, fit_text
 import re
 
+CUT_PADDING_LINES = 2
+
 
 class ContentPrinter:
     def __init__(self, printer, columns=COLUMNS):
@@ -88,11 +90,13 @@ class ContentPrinter:
         self._finish_image()
         if not self.line_start:
             self.printer.text('\n')
+        if not self.page_start:
+            self.printer.text('\n' * CUT_PADDING_LINES)
         profile = getattr(self.printer, 'profile', None)
         supports = getattr(profile, 'supports', None)
         raw = getattr(self.printer, '_raw', None)
-        # GS V Function B advances the final print line to the cutter, with no
-        # extra feed. Preserve full/partial support and explicit caller options.
+        # Add the shared padding above, then use Function B to reach the cutter
+        # without the library's extra feed. Keep explicit caller options.
         shape = None
         if callable(supports):
             if supports('paperFullCut') is True:

@@ -47,13 +47,15 @@ its separate compact/detailed selector. Old saved daily detail fields and CLI
 `--detail` arguments remain accepted but have no effect.
 
 There is no opening feed or cut. Blank lines at the beginning of each physical
-page are discarded, and footer/section renderers no longer add three blank
-lines before cutting. On profiles that support ESC/POS cutting, `ContentPrinter`
+page are discarded. The shared physical cutter routine adds two blank lines
+after the final text or image before every non-empty receipt cut. On profiles that support ESC/POS cutting, `ContentPrinter`
 uses GS V Function B with zero extra feed, preserving full/partial cutter
 capabilities. This feeds to the cutter position without the library's extra six
 lines. Explicit cut options and unknown profiles retain the library behavior.
 The last text/raster line is completed before cutting. This applies to live,
-reordered and saved-receipt prints as well as the short paper test.
+reordered and saved-receipt prints, finance and food pages, Quick Print notes,
+and the short paper test. Quick Print uses this shared margin so it is not added
+twice. Paper-use estimates include the two extra lines per page.
 
 The gap between print head and cutter still sets a physical minimum margin;
 no reverse feed is used. Verify the final footer and cut on a fresh physical
