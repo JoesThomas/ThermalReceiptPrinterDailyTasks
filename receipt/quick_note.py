@@ -94,8 +94,8 @@ def send(root, key):
     try:
         printer.hw("init")
         printer.set(font="a", normal_textsize=True, align="left")
-        # End the final text line, then leave two empty lines before the cut.
-        printer.text(printer_safe_text(text).rstrip("\n") + "\n\n\n")
+        # ContentPrinter applies the shared bottom margin when cutting.
+        printer.text(printer_safe_text(text))
         printer.cut()
     finally:
         printer.close()

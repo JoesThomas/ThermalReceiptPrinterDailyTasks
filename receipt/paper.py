@@ -1,6 +1,7 @@
 """Approximate paper and roll use from saved pages; never fetch live data."""
 from receipt.profile import COLUMNS, ACTIVE
 from receipt.paper_settings import load
+from receipt.printer_layout import CUT_PADDING_LINES
 import base64
 import math
 import re
@@ -29,7 +30,7 @@ def estimate(pages, images=None, *, settings=None):
                     image_mm += 50
             else:
                 lines += max(1, math.ceil(len(line) / COLUMNS))
-        cm = (lines * settings['line_mm'] + image_mm + settings['cutter_mm']) / 10
+        cm = ((lines + CUT_PADDING_LINES) * settings['line_mm'] + image_mm + settings['cutter_mm']) / 10
         rows.append(dict(name=name, lines=lines, cm=round(cm,1), raw_cm=cm))
     total = sum(row['raw_cm'] for row in rows)
     yearly = total / 100 * settings['prints_per_week'] * 365 / 7
@@ -42,4 +43,4 @@ def estimate(pages, images=None, *, settings=None):
                 replacements=max(0,required-1), days_per_roll=round(usable/(yearly/365),1) if yearly else None,
                 roll_length_m=settings['roll_length_m'], usable_length_m=round(usable,1),
                 prints_per_week=settings['prints_per_week'],
-                note=f"Approximate: {COLUMNS} columns, {settings['line_mm']:g} mm per text line, {ACTIVE['dpi']} dpi and {settings['cutter_mm']:g} mm cutter allowance per page. Assumes these saved pages are printed {settings['prints_per_week']:g} times a week, with {settings['waste_percent']:g}% roll waste. Daily content, occasional pages and extra test prints change actual use.")
+                note=f"Approximate: {COLUMNS} columns, {settings['line_mm']:g} mm per text line, {CUT_PADDING_LINES} blank lines before each cut, {ACTIVE['dpi']} dpi and {settings['cutter_mm']:g} mm cutter allowance per page. Assumes these saved pages are printed {settings['prints_per_week']:g} times a week, with {settings['waste_percent']:g}% roll waste. Daily content, occasional pages and extra test prints change actual use.")
